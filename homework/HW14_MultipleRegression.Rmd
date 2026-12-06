@@ -27,7 +27,7 @@ head(md_turnout)
 Before building our model, let's explore the data to understand the variables and their relationships. Examine the correlation matrix to see how the independent variables relate to each other and to the dependent variable (voter turnout). Which variables seem to be correlated? Are there any that are not correlated at all? Also look at the multiple scatterplots. Which variables seem to have a linear relationship with the dependent variable? Which do not?
 
 ANSWER HERE
-Variables that are correlated to voter turnout are education, race, unemployment rate and income. Population isn't correlated at all. It seems like all of our variables have some sort of relationship with the voter turnout variable other than population when we analyze the scatterplots. I also don't think age is correlated at all.
+Variables that are correlated to voter turnout are education, race, unemployment rate and income. Population isn't correlated at all. It seems like all of our variables have some sort of relationship with the voter turnout variable other than population when we analyze the scatterplots. I also don't think age is correlated at all. It seems that income, age, race, and unemplpoyment have a relationship with the dependent variable, education doesn't really look like it has a relationship and population doesn't 
 
 ```{r}
 # Summary statistics
