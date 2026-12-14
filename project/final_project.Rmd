@@ -58,6 +58,15 @@ draymond_all <- bind_rows(
 )
 ```
 
+```{r}
+model <- lm(win_loss ~ `3P` + GmSc, data = draymond_all)
+summary(model)
+```
+
+
+
+
+
 
 ### Task 3: Create a new column called `goal_diff` that calculates the difference between the two teams' goals.
 
@@ -127,4 +136,43 @@ cat("Filtered dataset model (`3P` < 100):\n")
 cat("  Coefficient:", coef(model)[2], "\n")
 cat("  p-value:", summary(model)$coefficients[2,4], "\n")
 cat("  Adjusted R-squared:", summary(model)$adj.r.squared, "\n")
+```
+
+
+```{r}
+# Summary statistics
+summary(draymond_all)
+
+# Create correlation matrix
+selected_vars <- draymond_all |> 
+  select(`3P`, GmSc, MP, AST, 
+         STL, BLK, TOV)
+correlation_matrix <- cor(selected_vars)
+print(correlation_matrix)
+
+# Visualize correlation matrix
+corrplot(correlation_matrix, method = "circle")
+
+# Create scatterplots
+draymond_multiple |>
+  pivot_longer(cols = c(`3P`, BLK, STL, 
+                       TOV, AST, PTS),
+               names_to = "variable", 
+               values_to = "value") |>
+  ggplot(aes(x = value, y = turnout)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  facet_wrap(~ variable, scales = "free_x") +
+  labs(title = "Relationship between predictors and voter turnout",
+       y = "Voter turnout (%)")
+```
+
+
+
+```{r}
+# Build initial model with all predictors
+initial_model <- lm(wins ~ `3P` + AST + STL + 
+                   BLK + GmSc + TOV, PF = draymond_impact)
+summary(initial_model)
+
 ```
