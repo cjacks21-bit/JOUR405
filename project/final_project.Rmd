@@ -59,8 +59,8 @@ draymond_all <- bind_rows(
 ```
 
 ```{r}
-model <- lm(win_loss ~ `3P` + GmSc, data = draymond_all)
-summary(model)
+draymond_original <- lm(points_diff ~ `3P` + GmSc, data = draymond_all)
+summary(draymond_original)
 ```
 
 
@@ -68,17 +68,18 @@ summary(model)
 
 
 
-### Task 3: Create a new column called `goal_diff` that calculates the difference between the two teams' goals.
+### created a variable to calculate point differential
 
 ```{r}
 draymond_rookie <- draymond_rookie |> mutate(point_diff = team_score - opponent_score)
+draymond_points <- draymond_all |> mutate(points_diff = team_score - opponent_score)
 
 ```
 
 ### Task 4: Use `summarize()` and the `cor()` function to calculate the correlation between fouls and goal differential, using the pearson method.
 
 ```{r}
-draymond_rookie |> summarize(correlation = cor(`3P`, point_diff, use = "complete.obs", method="pearson"))
+draymond_points |> summarize(correlation = cor(`3P`, points_diff, use = "complete.obs", method="pearson"))
 ```
 
 ### Task 5: Create a scatterplot of fouls and goal differential, using `geom_point()`
@@ -92,11 +93,6 @@ draymond_rookie |>
 
 ```
 
-
-```{r}
-model <- lm(`3P` ~ `win_loss`, data = draymond_all)
-summary(model)
-```
 
 
 
@@ -117,8 +113,8 @@ head(dryamond_all |> select(1, `3P`, `win_loss`, predicted, residual), 10)
 
 
 ```{r}
-draymond_rookie |>
-  ggplot(aes(x = `3P`, y = `point_diff`)) +
+draymond_points |>
+  ggplot(aes(x = `3P`, y = `points_diff`)) +
   geom_point() +
   geom_smooth(method = "lm", se = FALSE, color = "red") +
   labs(x = "3 Pointers made",
@@ -171,8 +167,8 @@ draymond_multiple |>
 
 ```{r}
 # Build initial model with all predictors
-initial_model <- lm(wins ~ `3P` + AST + STL + 
+draymond_points <- lm(points_diff ~ `3P` + AST + STL + 
                    BLK + GmSc + TOV, PF = draymond_impact)
-summary(initial_model)
+summary(draymond_model)
 
 ```
