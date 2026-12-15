@@ -139,14 +139,14 @@ draymond_points |>
 ```
 ```{r}
 cat("Full dataset model:\n")
-cat("  Coefficient:", coef(model)[2], "\n")
-cat("  p-value:", summary(model)$coefficients[2,4], "\n")
-cat("  Adjusted R-squared:", summary(model)$adj.r.squared, "\n\n")
+cat("  Coefficient:", coef(draymond_points)[2], "\n")
+cat("  p-value:", summary(draymond_points)$coefficients[2,4], "\n")
+cat("  Adjusted R-squared:", summary(draymond_points)$adj.r.squared, "\n\n")
 
 cat("Filtered dataset model (`3P` < 100):\n")
-cat("  Coefficient:", coef(model)[2], "\n")
-cat("  p-value:", summary(model)$coefficients[2,4], "\n")
-cat("  Adjusted R-squared:", summary(model)$adj.r.squared, "\n")
+cat("  Coefficient:", coef(draymond_points)[2], "\n")
+cat("  p-value:", summary(draymond_points)$coefficients[2,4], "\n")
+cat("  Adjusted R-squared:", summary(draymond_points)$adj.r.squared, "\n")
 ```
 
 
