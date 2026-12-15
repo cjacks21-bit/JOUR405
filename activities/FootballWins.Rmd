@@ -75,7 +75,7 @@ cor(selected_vars)
 Finally, we use a visualization tool to plot the correlation matrix. This graphical representation makes it easier to interpret the correlations at a glance, showing which variables are most closely connected.
 
 ```{r}
-corr_matrix <- cor(selected_vars)
+corr_matrix <- cor(selected_vars, use = "complete.obs")
 corrplot(corr_matrix, method = "circle")
 ```
 

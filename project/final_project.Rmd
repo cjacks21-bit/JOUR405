@@ -2,11 +2,17 @@
 library(tidyverse)
 library(janitor)
 library(corrplot)
+library(knitr)
 ```
 
 
 
 ```{r}
+
+# I am going to look at the correlation between Draymond Green three point makes and Golden State Warriors wins/point differential. Then we are going to look at a few more of his stats correleated to wins as well.
+
+
+
 # All data from Basketball Reference, rookie year (2012-13) up to the 2025-26 season. Every season file is loaded with the same function so they all have identical columns.
 
 load_draymond <- function(file, season) {
@@ -59,13 +65,6 @@ draymond_all <- bind_rows(
 )
 ```
 
-```{r}
-draymond_points <- lm(points_diff ~ `3P` + GmSc, data = draymond_all)
-summary(draymond_original)
-```
-
-
-
 
 
 
@@ -77,31 +76,19 @@ draymond_points <- draymond_all |> mutate(points_diff = team_score - opponent_sc
 
 ```
 
-### Task 4: Use `summarize()` and the `cor()` function to calculate the correlation between fouls and goal differential, using the pearson method.
-
+### Calculate the correlation between his three point makes and point differential in Warriors Games.
 ```{r}
 draymond_points |> summarize(correlation = cor(`3P`, points_diff, use = "complete.obs", method="pearson"))
-```
 
-### Task 5: Create a scatterplot of fouls and goal differential, using `geom_point()`
-
-```{r}
-
-draymond_rookie |>
-  ggplot() +
-  geom_point(aes(x=point_diff, y=`3P`)) +
-  geom_smooth(aes(x=point_diff, y=`3P`), method="lm")
+# Draymond's three pointers account for around 9% of the variance in Warriors point differential.
 
 ```
 
-lm(
-  points_diff ~ `3P` + GmSc,
-  data = draymond_points
-)
-
 
 ```{r}
-draymond_original <- lm(
+# original model
+
+draymond_original_model <- lm(
   points_diff ~ `3P` + GmSc,
   data = draymond_points
 )
@@ -121,7 +108,35 @@ draymond_results |>
   select(Date, `3P`, points_diff, predicted, residual) |>
   head(10)
 
-# issue with model or size?
+
+# some interesting residuals from big point differentials, the two highlights are Nov. 11 2015 and March 3, 2024 for their duality and residual rate.
+```
+```{r}
+# filtered model
+
+draymond_additional_model <- lm(
+  points_diff ~ GmSc + `3P` + BLK + TOV + AST,
+  data = draymond_points
+)
+
+draymond_results <- draymond_points |>
+  mutate(
+    predicted = predict(
+      draymond_original,
+      newdata = draymond_points
+    ),
+    residual = points_diff - predicted,
+    abs_residual = abs(residual)
+  ) |>
+  arrange(desc(abs_residual))
+
+draymond_results |>
+  select(Date, `3P`, points_diff, predicted, residual) |>
+  head(10)
+
+# similar findings in this format but more when we look at pvalue
+
+
 
 ```
 
@@ -135,61 +150,36 @@ draymond_points |>
   labs(x = "3 Pointers made",
        title = "Point differential")
 
-# you can see a slight increase of point differential and Draymond Three Point makes
+# you can see a slight increase of point differential and Draymond Three Point makes over his career, reflecting the weak correleation we saw earlier.
 
 ```
 ```{r}
-cat("Full dataset model:\n")
-cat("  Coefficient:", coef(draymond_original)[2], "\n")
-cat("  p-value:", summary(draymond_original)$coefficients[2,4], "\n")
-cat("  Adjusted R-squared:", summary(draymond_original)$adj.r.squared, "\n\n")
+# comparison matrix for some stats possibly correlated to point differential
 
-cat("Filtered dataset model (`3P` < 100):\n")
-cat("  Coefficient:", coef(draymond_original)[2], "\n")
-cat("  p-value:", summary(draymond_original)$coefficients[2,4], "\n")
-cat("  Adjusted R-squared:", summary(draymond_original)$adj.r.squared, "\n")
-```
-
-
-
-```{r}
-# Summary statistics
-summary(draymond_original)
-
-# Create correlation matrix
-selected_vars <- draymond_original |> 
-  select(`3P`, GmSc, MP, AST, 
-         STL, BLK, points_diff)
-correlation_matrix <- cor(selected_vars)
-print(correlation_matrix)
-
-# Visualize correlation matrix
-corrplot(correlation_matrix, method = "circle")
-
-# Create scatterplots
-draymond_multiple |>
-  pivot_longer(cols = c(`3P`, BLK, STL, 
-                       TOV, AST, PTS),
-               names_to = "variable", 
-               values_to = "value") |>
-  ggplot(aes(x = value, y = turnout)) +
-  geom_point() +
-  geom_smooth(method = "lm", se = FALSE) +
-  facet_wrap(~ variable, scales = "free_x") +
-  labs(title = "Relationship between predictors and voter turnout",
-       y = "Voter turnout (%)")
+selected_vars <- draymond_points |>  select(`3P`, GmSc, PF, points_diff)
+cor(selected_vars, use = "complete.obs")
 ```
 ```{r}
-corr_matrix <- cor(selected_vars)
+# comparison matrix visualized 
+
+corr_matrix <- cor(selected_vars, use = "complete.obs")
 corrplot(corr_matrix, method = "circle")
+
+# highest correlation between 3P and game score, other variables not so much. Is that an overcalculation for gamescore possibly? Or is it fitting for Draymond as a player specifically in this situation?
 ```
-
-
 
 ```{r}
-# Build initial model with all predictors
-draymond_original <- lm(points_diff ~ `3P` + AST + STL + 
-                   BLK + GmSc + TOV, PF = draymond_impact)
-summary(draymond_model)
+# comparison of two models with adjusted r squared and p values with their coeffecients.
 
+cat("Full dataset model:\n")
+cat("  Coefficient:", coef(draymond_original_model)[2], "\n")
+cat("  p-value:", summary(draymond_original_model)$coefficients[2,4], "\n")
+cat("  Adjusted R-squared:", summary(draymond_original_model)$adj.r.squared, "\n\n")
+
+cat("Filtered dataset model (more stats):\n")
+cat("  Coefficient:", coef(draymond_additional_model)[2], "\n")
+cat("  p-value:", summary(draymond_additional_model)$coefficients[2,4], "\n")
+cat("  Adjusted R-squared:", summary(draymond_additional_model)$adj.r.squared, "\n")
 ```
+### In my testing I have found that Draymond Green's three point makes have a very slight correleation to their wins and point differential. Testing out Steph Curry might make a little bit more sense but almost might be too black and white, but a few data points and games specifically really stood out like some of the blowouts especially when Draymond had 0 threes made in either direction. When I added more stats into the mix some findings definitely got stronger. The pvalue turned into something significant, the coefficient showed a little bit, the adjusted r-square still didn't account for a big amount of the variance. If my findings actually aren't incorrect I might take the angle of him being an expensive backpack for Steph Curry as it seems none of his stats correlate to wins. What I'm more inclined to believe is that some of my testing might not have targeted it what it needed. I also see how valuable gamescore is, but I wonder if there is a way to reinvent that wheel in a sense especially in 2026 to create a new game score stat possibly. There is definitely some correlation as we saw in the scatterplot with an increasing line, it was just a slight increase and I'd be intrigued to see how other players might fit into that plot. The testing highlighted a few statistically insignificant findings, but it also could lead us to some significant findings if questions and methods are refined. Adding more stats showed more significance in some spots and still lacked in others which was kind of surprising to me. 
+
