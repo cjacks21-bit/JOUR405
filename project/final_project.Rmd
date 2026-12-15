@@ -1,6 +1,7 @@
 ```{r}
 library(tidyverse)
 library(janitor)
+library(corrplot)
 ```
 
 
@@ -59,7 +60,7 @@ draymond_all <- bind_rows(
 ```
 
 ```{r}
-draymond_original <- lm(points_diff ~ `3P` + GmSc, data = draymond_all)
+draymond_points <- lm(points_diff ~ `3P` + GmSc, data = draymond_all)
 summary(draymond_original)
 ```
 
@@ -139,25 +140,26 @@ draymond_points |>
 ```
 ```{r}
 cat("Full dataset model:\n")
-cat("  Coefficient:", coef(draymond_points)[2], "\n")
-cat("  p-value:", summary(draymond_points)$coefficients[2,4], "\n")
-cat("  Adjusted R-squared:", summary(draymond_points)$adj.r.squared, "\n\n")
+cat("  Coefficient:", coef(draymond_original)[2], "\n")
+cat("  p-value:", summary(draymond_original)$coefficients[2,4], "\n")
+cat("  Adjusted R-squared:", summary(draymond_original)$adj.r.squared, "\n\n")
 
 cat("Filtered dataset model (`3P` < 100):\n")
-cat("  Coefficient:", coef(draymond_points)[2], "\n")
-cat("  p-value:", summary(draymond_points)$coefficients[2,4], "\n")
-cat("  Adjusted R-squared:", summary(draymond_points)$adj.r.squared, "\n")
+cat("  Coefficient:", coef(draymond_original)[2], "\n")
+cat("  p-value:", summary(draymond_original)$coefficients[2,4], "\n")
+cat("  Adjusted R-squared:", summary(draymond_original)$adj.r.squared, "\n")
 ```
+
 
 
 ```{r}
 # Summary statistics
-summary(draymond_all)
+summary(draymond_original)
 
 # Create correlation matrix
-selected_vars <- draymond_all |> 
+selected_vars <- draymond_original |> 
   select(`3P`, GmSc, MP, AST, 
-         STL, BLK, TOV)
+         STL, BLK, points_diff)
 correlation_matrix <- cor(selected_vars)
 print(correlation_matrix)
 
@@ -177,12 +179,16 @@ draymond_multiple |>
   labs(title = "Relationship between predictors and voter turnout",
        y = "Voter turnout (%)")
 ```
+```{r}
+corr_matrix <- cor(selected_vars)
+corrplot(corr_matrix, method = "circle")
+```
 
 
 
 ```{r}
 # Build initial model with all predictors
-draymond_points <- lm(points_diff ~ `3P` + AST + STL + 
+draymond_original <- lm(points_diff ~ `3P` + AST + STL + 
                    BLK + GmSc + TOV, PF = draymond_impact)
 summary(draymond_model)
 
